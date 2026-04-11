@@ -19,9 +19,16 @@ export default function AddPieceScreen() {
   const [fechaCambio, setFechaCambio] = useState<Date>(new Date());
   const [mostrarPicker, setMostrarPicker] = useState(false);
 
+  const soloNumeros = (valor: string) => valor.replace(/\D/g, '');
+
   const handleGuardar = async () => {
     if (!tipo || !marca || !noSerie || !precio) {
       Alert.alert('Error', 'Por favor completa todos los campos.');
+      return;
+    }
+
+    if (!/^\d+$/.test(noSerie) || !/^\d+$/.test(precio)) {
+      Alert.alert('Error', 'Precio y No. Serie solo deben contener numeros.');
       return;
     }
     
@@ -57,12 +64,15 @@ export default function AddPieceScreen() {
 
       <Text style={styles.label}>No. Serie</Text>
       <TextInput style={styles.input} value={noSerie}
-        onChangeText={setNoSerie} placeholder="Ej: S013523" />
+        onChangeText={(texto) => setNoSerie(soloNumeros(texto))}
+        placeholder="Ej: 013523"
+        keyboardType="number-pad" />
 
       <Text style={styles.label}>Precio ($)</Text>
       <TextInput style={styles.input} value={precio}
-        onChangeText={setPrecio} placeholder="Ej: 25.00"
-        keyboardType="decimal-pad" />
+        onChangeText={(texto) => setPrecio(soloNumeros(texto))}
+        placeholder="Ej: 2500"
+        keyboardType="number-pad" />
 
       <Text style={styles.label}>Fecha de Cambio</Text>
       <TouchableOpacity 
@@ -70,7 +80,7 @@ export default function AddPieceScreen() {
         onPress={() => setMostrarPicker(true)}
       >
         <Text style={styles.dateButtonText}>
-          📅 {fechaCambio.toLocaleDateString('es-ES', { 
+          {fechaCambio.toLocaleDateString('es-ES', { 
             year: 'numeric', 
             month: 'long', 
             day: 'numeric' 

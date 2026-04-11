@@ -42,7 +42,7 @@ export default function HomeScreen() {
     <TouchableOpacity style={styles.card} onPress={() => handleAbrirModal(item)}>
       <View style={styles.cardInfo}>
         <Text style={styles.cardTipo}>{item.tipo}</Text>
-        <Text style={styles.cardFecha}>📅 {item.fechaCambio}</Text>
+        <Text style={styles.cardFecha}>{item.fechaCambio}</Text>
       </View>
       <TouchableOpacity
         style={styles.btnEliminar}
