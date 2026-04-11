@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, ScrollView, Alert
+  StyleSheet, ScrollView, Alert, Modal
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import DatePicker from 'react-native-date-picker';
 import { addPieza } from '../storage/storage';
 
 const TIPOS = ['Bujía', 'Filtro de aceite', 'Filtro de aire', 'Frenos',
@@ -15,19 +16,19 @@ export default function AddPieceScreen() {
   const [marca, setMarca] = useState('');
   const [noSerie, setNoSerie] = useState('');
   const [precio, setPrecio] = useState('');
-  const [fechaCambio, setFechaCambio] = useState('');
+  const [fechaCambio, setFechaCambio] = useState<Date>(new Date());
+  const [mostrarCalendario, setMostrarCalendario] = useState(false);
 
   const handleGuardar = async () => {
-    if (!tipo || !marca || !noSerie || !precio || !fechaCambio) {
+    if (!tipo || !marca || !noSerie || !precio) {
       Alert.alert('Error', 'Por favor completa todos los campos.');
       return;
     }
-    const fechaRegex = /^\d{4}-\d{2}-\d{2}$/;
-    if (!fechaRegex.test(fechaCambio)) {
-      Alert.alert('Error', 'La fecha debe tener el formato AAAA-MM-DD');
-      return;
-    }
-    await addPieza({ tipo, marca, noSerie, precio, fechaCambio });
+    
+    // Formatear la fecha como AAAA-MM-DD
+    const fechaFormato = fechaCambio.toISOString().split('T')[0];
+    
+    await addPieza({ tipo, marca, noSerie, precio, fechaCambio: fechaFormato });
     router.back();
   };
 
@@ -63,9 +64,53 @@ export default function AddPieceScreen() {
         onChangeText={setPrecio} placeholder="Ej: 25.00"
         keyboardType="decimal-pad" />
 
-      <Text style={styles.label}>Fecha de Cambio (AAAA-MM-DD)</Text>
-      <TextInput style={styles.input} value={fechaCambio}
-        onChangeText={setFechaCambio} placeholder="Ej: 2026-04-11" />
+      <Text style={styles.label}>Fecha de Cambio</Text>
+      <TouchableOpacity 
+        style={styles.dateButton} 
+        onPress={() => setMostrarCalendario(true)}
+      >
+        <Text style={styles.dateButtonText}>
+          {fechaCambio.toLocaleDateString('es-ES', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+          })}
+        </Text>
+      </TouchableOpacity>
+
+      <Modal
+        transparent
+        animationType="slide"
+        visible={mostrarCalendario}
+        onRequestClose={() => setMostrarCalendario(false)}
+      >
+        <View style={styles.calendarModal}>
+          <View style={styles.calendarContainer}>
+            <View style={styles.calendarHeader}>
+              <Text style={styles.calendarTitle}>Selecciona una fecha</Text>
+              <TouchableOpacity onPress={() => setMostrarCalendario(false)}>
+                <Text style={styles.closeButton}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            
+            <DatePicker
+              date={fechaCambio}
+              onDateChange={setFechaCambio}
+              mode="date"
+              locale="es"
+              textColor="#1e3a5f"
+              maximumDate={new Date()}
+            />
+
+            <TouchableOpacity 
+              style={styles.confirmButton}
+              onPress={() => setMostrarCalendario(false)}
+            >
+              <Text style={styles.confirmButtonText}>Confirmar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       <View style={styles.btnRow}>
         <TouchableOpacity style={styles.btnGuardar} onPress={handleGuardar}>
@@ -86,6 +131,41 @@ const styles = StyleSheet.create({
   input: {
     backgroundColor: '#fff', borderWidth: 1, borderColor: '#ddd',
     borderRadius: 8, padding: 12, fontSize: 15,
+  },
+  dateButton: {
+    backgroundColor: '#fff', borderWidth: 1, borderColor: '#ddd',
+    borderRadius: 8, padding: 12, alignItems: 'center',
+    borderColor: '#2563eb', borderWidth: 2,
+  },
+  dateButtonText: {
+    fontSize: 15, color: '#2563eb', fontWeight: '600',
+    textTransform: 'capitalize',
+  },
+  calendarModal: {
+    flex: 1, backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'flex-end',
+  },
+  calendarContainer: {
+    backgroundColor: '#fff', borderTopLeftRadius: 20,
+    borderTopRightRadius: 20, paddingBottom: 20,
+  },
+  calendarHeader: {
+    flexDirection: 'row', justifyContent: 'space-between',
+    alignItems: 'center', padding: 20, borderBottomWidth: 1,
+    borderBottomColor: '#eee',
+  },
+  calendarTitle: {
+    fontSize: 18, fontWeight: 'bold', color: '#1e3a5f',
+  },
+  closeButton: {
+    fontSize: 24, color: '#555', fontWeight: 'bold',
+  },
+  confirmButton: {
+    backgroundColor: '#2563eb', borderRadius: 8, padding: 14,
+    alignItems: 'center', marginHorizontal: 20, marginTop: 20,
+  },
+  confirmButtonText: {
+    color: '#fff', fontWeight: 'bold', fontSize: 15,
   },
   tiposContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tipoBadge: {
