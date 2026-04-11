@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, ScrollView, Alert, Modal
+  StyleSheet, ScrollView, Alert, Platform
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import DatePicker from 'react-native-date-picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
 import { addPieza } from '../storage/storage';
 
 const TIPOS = ['Bujía', 'Filtro de aceite', 'Filtro de aire', 'Frenos',
@@ -17,7 +17,7 @@ export default function AddPieceScreen() {
   const [noSerie, setNoSerie] = useState('');
   const [precio, setPrecio] = useState('');
   const [fechaCambio, setFechaCambio] = useState<Date>(new Date());
-  const [mostrarCalendario, setMostrarCalendario] = useState(false);
+  const [mostrarPicker, setMostrarPicker] = useState(false);
 
   const handleGuardar = async () => {
     if (!tipo || !marca || !noSerie || !precio) {
@@ -67,10 +67,10 @@ export default function AddPieceScreen() {
       <Text style={styles.label}>Fecha de Cambio</Text>
       <TouchableOpacity 
         style={styles.dateButton} 
-        onPress={() => setMostrarCalendario(true)}
+        onPress={() => setMostrarPicker(true)}
       >
         <Text style={styles.dateButtonText}>
-          {fechaCambio.toLocaleDateString('es-ES', { 
+          📅 {fechaCambio.toLocaleDateString('es-ES', { 
             year: 'numeric', 
             month: 'long', 
             day: 'numeric' 
@@ -78,38 +78,22 @@ export default function AddPieceScreen() {
         </Text>
       </TouchableOpacity>
 
-      <Modal
-        transparent
-        animationType="slide"
-        visible={mostrarCalendario}
-        onRequestClose={() => setMostrarCalendario(false)}
-      >
-        <View style={styles.calendarModal}>
-          <View style={styles.calendarContainer}>
-            <View style={styles.calendarHeader}>
-              <Text style={styles.calendarTitle}>Selecciona una fecha</Text>
-              <TouchableOpacity onPress={() => setMostrarCalendario(false)}>
-                <Text style={styles.closeButton}>✕</Text>
-              </TouchableOpacity>
-            </View>
-            
-            <DatePicker
-              date={fechaCambio}
-              onDateChange={setFechaCambio}
-              mode="date"
-              maximumDate={new Date()}
-              androidVariant="nativeAndroid"
-            />
-
-            <TouchableOpacity 
-              style={styles.confirmButton}
-              onPress={() => setMostrarCalendario(false)}
-            >
-              <Text style={styles.confirmButtonText}>Confirmar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+      {mostrarPicker && (
+        <DateTimePicker
+          value={fechaCambio}
+          mode="date"
+          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+          onChange={(event, selectedDate) => {
+            if (Platform.OS === 'android') {
+              setMostrarPicker(false);
+            }
+            if (selectedDate) {
+              setFechaCambio(selectedDate);
+            }
+          }}
+          maximumDate={new Date()}
+        />
+      )}
 
       <View style={styles.btnRow}>
         <TouchableOpacity style={styles.btnGuardar} onPress={handleGuardar}>
@@ -137,33 +121,6 @@ const styles = StyleSheet.create({
   },
   dateButtonText: {
     fontSize: 15, color: '#2563eb', fontWeight: '600',
-    textTransform: 'capitalize',
-  },
-  calendarModal: {
-    flex: 1, backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  calendarContainer: {
-    backgroundColor: '#fff', borderTopLeftRadius: 20,
-    borderTopRightRadius: 20, paddingBottom: 20,
-  },
-  calendarHeader: {
-    flexDirection: 'row', justifyContent: 'space-between',
-    alignItems: 'center', padding: 20, borderBottomWidth: 1,
-    borderBottomColor: '#eee',
-  },
-  calendarTitle: {
-    fontSize: 18, fontWeight: 'bold', color: '#1e3a5f',
-  },
-  closeButton: {
-    fontSize: 24, color: '#555', fontWeight: 'bold',
-  },
-  confirmButton: {
-    backgroundColor: '#2563eb', borderRadius: 8, padding: 14,
-    alignItems: 'center', marginHorizontal: 20, marginTop: 20,
-  },
-  confirmButtonText: {
-    color: '#fff', fontWeight: 'bold', fontSize: 15,
   },
   tiposContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   tipoBadge: {
