@@ -97,9 +97,8 @@ export default function AddPieceScreen() {
               date={fechaCambio}
               onDateChange={setFechaCambio}
               mode="date"
-              locale="es"
-              textColor="#1e3a5f"
               maximumDate={new Date()}
+              androidVariant="nativeAndroid"
             />
 
             <TouchableOpacity 
@@ -133,9 +132,8 @@ const styles = StyleSheet.create({
     borderRadius: 8, padding: 12, fontSize: 15,
   },
   dateButton: {
-    backgroundColor: '#fff', borderWidth: 1, borderColor: '#ddd',
+    backgroundColor: '#fff', borderWidth: 2, borderColor: '#2563eb',
     borderRadius: 8, padding: 12, alignItems: 'center',
-    borderColor: '#2563eb', borderWidth: 2,
   },
   dateButtonText: {
     fontSize: 15, color: '#2563eb', fontWeight: '600',
