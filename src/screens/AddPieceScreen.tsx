@@ -1,10 +1,16 @@
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { Picker } from '@react-native-picker/picker';
+import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity,
-  StyleSheet, ScrollView, Alert, Platform
+  Alert, Platform,
+  ScrollView,
+  StyleSheet,
+  Text, TextInput,
+  TouchableHighlight,
+  TouchableOpacity,
+  View
 } from 'react-native';
-import { useRouter } from 'expo-router';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { addPieza } from '../storage/storage';
 
 const TIPOS = ['Bujía', 'Filtro de aceite', 'Filtro de aire', 'Frenos',
@@ -12,7 +18,7 @@ const TIPOS = ['Bujía', 'Filtro de aceite', 'Filtro de aire', 'Frenos',
 
 export default function AddPieceScreen() {
   const router = useRouter();
-  const [tipo, setTipo] = useState('');
+  const [tipo, setTipo] = useState(TIPOS[0]);
   const [marca, setMarca] = useState('');
   const [noSerie, setNoSerie] = useState('');
   const [precio, setPrecio] = useState('');
@@ -44,18 +50,16 @@ export default function AddPieceScreen() {
       <Text style={styles.title}>Registro de piezas</Text>
 
       <Text style={styles.label}>Tipo de Pieza</Text>
-      <View style={styles.tiposContainer}>
-        {TIPOS.map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.tipoBadge, tipo === t && styles.tipoBadgeActive]}
-            onPress={() => setTipo(t)}
-          >
-            <Text style={[styles.tipoText, tipo === t && styles.tipoTextActive]}>
-              {t}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      <View style={styles.pickerWrapper}>
+        <Picker
+          selectedValue={tipo}
+          onValueChange={(valor) => setTipo(valor)}
+          style={styles.picker}
+        >
+          {TIPOS.map((t) => (
+            <Picker.Item key={t} label={t} value={t} />
+          ))}
+        </Picker>
       </View>
 
       <Text style={styles.label}>Marca</Text>
@@ -106,9 +110,13 @@ export default function AddPieceScreen() {
       )}
 
       <View style={styles.btnRow}>
-        <TouchableOpacity style={styles.btnGuardar} onPress={handleGuardar}>
+        <TouchableHighlight
+          style={styles.btnGuardar}
+          underlayColor="#1d4ed8"
+          onPress={handleGuardar}
+        >
           <Text style={styles.btnText}>Guardar</Text>
-        </TouchableOpacity>
+        </TouchableHighlight>
         <TouchableOpacity style={styles.btnCancelar} onPress={() => router.back()}>
           <Text style={styles.btnTextCancelar}>Cancelar</Text>
         </TouchableOpacity>
@@ -132,14 +140,16 @@ const styles = StyleSheet.create({
   dateButtonText: {
     fontSize: 15, color: '#2563eb', fontWeight: '600',
   },
-  tiposContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tipoBadge: {
-    borderWidth: 1, borderColor: '#2563eb', borderRadius: 20,
-    paddingHorizontal: 12, paddingVertical: 6,
+  pickerWrapper: {
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#ddd',
+    borderRadius: 8,
+    overflow: 'hidden',
   },
-  tipoBadgeActive: { backgroundColor: '#2563eb' },
-  tipoText: { color: '#2563eb', fontSize: 13 },
-  tipoTextActive: { color: '#fff' },
+  picker: {
+    color: '#1e3a5f',
+  },
   btnRow: { flexDirection: 'row', gap: 12, marginTop: 30 },
   btnGuardar: {
     flex: 1, backgroundColor: '#2563eb',

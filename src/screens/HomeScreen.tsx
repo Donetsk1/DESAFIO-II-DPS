@@ -1,12 +1,16 @@
-import React, { useState, useCallback } from 'react';
-import {
-  View, Text, FlatList, TouchableOpacity,
-  StyleSheet, Alert
-} from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
-import { getPiezas, deletePieza, Pieza } from '../storage/storage';
+import React, { useCallback, useState } from 'react';
+import {
+    Alert,
+    FlatList,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View
+} from 'react-native';
 import PieceModal from '../components/PieceModal';
+import { deletePieza, getPiezas, Pieza } from '../storage/storage';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -36,6 +40,14 @@ export default function HomeScreen() {
   const handleAbrirModal = (pieza: Pieza) => {
     setPiezaSeleccionada(pieza);
     setModalVisible(true);
+  };
+
+  const handleCerrarModal = () => {
+    setModalVisible(false);
+  };
+
+  const handleDismissModal = () => {
+    setPiezaSeleccionada(null);
   };
 
   const renderItem = ({ item }: { item: Pieza }) => (
@@ -78,7 +90,8 @@ export default function HomeScreen() {
       <PieceModal
         visible={modalVisible}
         pieza={piezaSeleccionada}
-        onClose={() => setModalVisible(false)}
+        onClose={handleCerrarModal}
+        onDismiss={handleDismissModal}
       />
     </View>
   );

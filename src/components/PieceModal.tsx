@@ -1,6 +1,9 @@
 import React from 'react';
 import {
-  Modal, View, Text, TouchableOpacity, StyleSheet
+    Modal,
+    Pressable, StyleSheet,
+    Text, TouchableOpacity,
+    View
 } from 'react-native';
 import { Pieza } from '../storage/storage';
 
@@ -8,15 +11,22 @@ interface PieceModalProps {
   visible: boolean;
   pieza: Pieza | null;
   onClose: () => void;
+  onDismiss?: () => void;
 }
 
-export default function PieceModal({ visible, pieza, onClose }: PieceModalProps) {
+export default function PieceModal({ visible, pieza, onClose, onDismiss }: PieceModalProps) {
   if (!pieza) return null;
 
   return (
-    <Modal visible={visible} transparent animationType="slide">
-      <View style={styles.overlay}>
-        <View style={styles.modal}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+      onDismiss={onDismiss}
+    >
+      <Pressable style={styles.overlay} onPress={onClose}>
+        <Pressable style={styles.modal} onPress={() => {}}>
           <Text style={styles.title}>Detalle de la pieza</Text>
 
           <View style={styles.row}>
@@ -43,8 +53,8 @@ export default function PieceModal({ visible, pieza, onClose }: PieceModalProps)
           <TouchableOpacity style={styles.btn} onPress={onClose}>
             <Text style={styles.btnText}>Cerrar</Text>
           </TouchableOpacity>
-        </View>
-      </View>
+        </Pressable>
+      </Pressable>
     </Modal>
   );
 }
